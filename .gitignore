@@ -1,0 +1,49 @@
+# --- R ---
+.Rhistory
+.RData
+.Rproj.user/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+
+# --- IDE / editor ---
+.idea/
+.vscode/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Large data / experiment outputs (kept outside the repo) ---
+datasets/
+results/
+networks/
+# Exception: the result CSVs shipped with the repo
+!Simulation/results/
+!RealData/results/
+*.mat
+*.mtx
+# Exception: the small original real-data graphs ship with the repo
+# (the MSI pipeline reads them from data/).
+!data/Caltech36.mtx
+!data/foursquare-twitter.mat
+
+# Default output folders of the figure scripts
+Simulation/figures/
+RealData/figures/
+
+# --- Slurm / experiment runtime ---
+logs/
+work/
+*.out
+*.err
+*.sif
+
+# --- C++ build artifacts (alpha-RoleSim++ builds in-source if run locally;
+#     the pipeline builds from a per-experiment copy instead) ---
+src/attacks/rolesim/alpha/main
+src/attacks/rolesim/alpha/Makefile
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake

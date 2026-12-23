@@ -1,0 +1,32 @@
+{
+  "dataset": "caltech",
+  "reps": 50,
+  "generated_by": "Calibration/calib_logic_real.py",
+  "caltech_full": {
+    "none": {},
+    "realm": {
+      "d": 20,
+      "n1": "half",
+      "tau": 21
+    },
+    "recon": {
+      "d": 20
+    },
+    "addDel": {
+      "k": 800
+    },
+    "kanon": {
+      "k": 16
+    },
+    "spectral_add": {
+      "k_iters": 4000
+    },
+    "rw": {
+      "t": 2,
+      "k_iters": 10
+    }
+  },
+  "notes": {
+    "caltech_full.rw": "ENUM: enumerated t in [1, 2, 3]; residual +0.2466; conservative side (ws >= target)"
+  }
+}

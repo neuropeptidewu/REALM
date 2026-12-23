@@ -1,0 +1,105 @@
+{
+  "lambda": 30.0,
+  "reps": 50,
+  "generated_by": "Calibration/calib_logic_sim.py",
+  "indep_utility": {
+    "none": {},
+    "realm": {
+      "d": 2,
+      "n1": 375,
+      "tau": 3
+    },
+    "recon": {
+      "d": 2
+    },
+    "addDel": {
+      "k": 1427
+    },
+    "kanon": {
+      "k": 14
+    },
+    "spectral_add": {
+      "k_iters": 600
+    },
+    "rw": {
+      "t": 1,
+      "k_iters": 10
+    }
+  },
+  "corr_utility": {
+    "none": {},
+    "realm": {
+      "d": 2,
+      "n1": 375,
+      "tau": 3
+    },
+    "recon": {
+      "d": 2
+    },
+    "addDel": {
+      "k": 1200
+    },
+    "kanon": {
+      "k": 14
+    },
+    "spectral_add": {
+      "k_iters": 600
+    },
+    "rw": {
+      "t": 1,
+      "k_iters": 10
+    }
+  },
+  "indep_acc": {
+    "none": {},
+    "realm": {
+      "d": 2,
+      "n1": 375,
+      "tau": 0.42857142857142855
+    },
+    "recon": {
+      "d": 2
+    },
+    "addDel": {
+      "k": 11137
+    },
+    "kanon": {
+      "k": 50
+    },
+    "spectral_add": {
+      "k_iters": 7955
+    },
+    "rw": {
+      "t": 2,
+      "k_iters": 10
+    }
+  },
+  "corr_acc": {
+    "none": {},
+    "realm": {
+      "d": 2,
+      "n1": 375,
+      "tau": 0.5
+    },
+    "recon": {
+      "d": 2
+    },
+    "addDel": {
+      "k": 13244
+    },
+    "kanon": {
+      "k": 100
+    },
+    "spectral_add": {
+      "k_iters": 11250
+    },
+    "rw": {
+      "t": 2,
+      "k_iters": 10
+    }
+  },
+  "notes": {
+    "indep_acc.kanon": "FLOOR: accuracy plateaus at ~0.093; target 0.025 unreachable",
+    "corr_acc.kanon": "AT_BOUND: parameter bound reached before target"
+  }
+}

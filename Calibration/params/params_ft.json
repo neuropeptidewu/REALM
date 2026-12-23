@@ -1,0 +1,30 @@
+{
+  "dataset": "ft",
+  "reps": 50,
+  "generated_by": "Calibration/calib_logic_real.py",
+  "ft_full": {
+    "none": {},
+    "realm": {
+      "d": 12,
+      "n1": "half",
+      "tau": 13
+    },
+    "recon": {
+      "d": 12
+    },
+    "addDel": {
+      "k": 972
+    },
+    "kanon": {
+      "k": 42
+    },
+    "spectral_add": {
+      "k_iters": 2200
+    },
+    "rw": {
+      "t": 2,
+      "k_iters": 10
+    }
+  },
+  "notes": {}
+}

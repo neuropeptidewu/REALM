@@ -1,0 +1,118 @@
+Bootstrap: docker
+From: rocker/r-ver:4.4
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+
+    # ---- Fix: bypass apt-key GPG check (avoids /tmp restriction) ----
+    echo 'Acquire::AllowInsecureRepositories "true";' \
+        > /etc/apt/apt.conf.d/99allow-unauth
+    echo 'Acquire::AllowDowngradeToInsecureRepositories "true";' \
+        >> /etc/apt/apt.conf.d/99allow-unauth
+    echo 'APT::Get::AllowUnauthenticated "true";' \
+        >> /etc/apt/apt.conf.d/99allow-unauth
+
+    # ---- System dependencies ----
+    apt-get update \
+        -o Acquire::AllowInsecureRepositories=true \
+        -o Acquire::AllowDowngradeToInsecureRepositories=true \
+        2>/dev/null || true
+
+    apt-get install -y --allow-unauthenticated --no-install-recommends \
+        python3 python3-pip python3-dev \
+        libglpk40 libglpk-dev \
+        libxml2-dev libcurl4-openssl-dev libssl-dev \
+        libgmp-dev libmpfr-dev \
+        libpng-dev libjpeg-dev \
+        libnlopt-dev cmake \
+        libgsl-dev \
+        make gcc g++ gfortran \
+        && rm -rf /var/lib/apt/lists/*
+
+    # ---- Python packages (--break-system-packages needed for Python 3.12 / PEP 668) ----
+    python3 -m pip install --no-cache-dir --break-system-packages \
+        numpy networkx pygmtools scipy pandas
+
+    # ---- R packages (use /buildtmp to avoid /dev/shm space issue) ----
+    mkdir -p /buildtmp
+
+    # Batch 1: base dependencies (no parallel, ensure order)
+    TMPDIR=/buildtmp R --vanilla -e "install.packages(c(
+        'Rcpp', 'jsonlite', 'png', 'rlang',
+        'igraph', 'transport', 'Matrix', 'clue'
+    ), repos='https://cloud.r-project.org', dependencies=TRUE)"
+
+    # Batch 2: reticulate (alone, it often fails in batch)
+    TMPDIR=/buildtmp R --vanilla -e "install.packages('reticulate',
+        repos='https://cloud.r-project.org', dependencies=TRUE)"
+
+    # Batch 3: parallel & stats
+    TMPDIR=/buildtmp R --vanilla -e "install.packages(c(
+        'doParallel', 'foreach',
+        'rmutil', 'EnvStats', 'prodlim', 'xtable'
+    ), repos='https://cloud.r-project.org', dependencies=TRUE)"
+
+    # gsl 2.1-9 requires R>=4.5.0, install older version from archive
+    TMPDIR=/buildtmp R --vanilla -e "
+    install.packages('https://cran.r-project.org/src/contrib/Archive/gsl/gsl_2.1-8.tar.gz',
+        repos=NULL, type='source')
+    install.packages('diffpriv', repos='https://cloud.r-project.org', dependencies=TRUE)"
+
+    # Batch 4: network & matrix (randnet needs RSpectra first)
+    TMPDIR=/buildtmp R --vanilla -e "install.packages(c(
+        'RSpectra', 'irlba'
+    ), repos='https://cloud.r-project.org', dependencies=TRUE)"
+
+    # randnet dependencies first
+    TMPDIR=/buildtmp R --vanilla -e "install.packages(c(
+        'mclust', 'poweRlaw'
+    ), repos='https://cloud.r-project.org', dependencies=TRUE)"
+
+    TMPDIR=/buildtmp R --vanilla -e "install.packages('randnet',
+        repos='https://cloud.r-project.org', dependencies=TRUE)"
+
+    # If CRAN failed, try archive
+    TMPDIR=/buildtmp R --vanilla -e "
+    if (!requireNamespace('randnet', quietly=TRUE)) {
+        cat('randnet CRAN failed, trying archive...\n')
+        install.packages('https://cran.r-project.org/src/contrib/Archive/randnet/randnet_0.5.tar.gz',
+            repos=NULL, type='source')
+    }"
+
+    TMPDIR=/buildtmp R --vanilla -e "install.packages(c(
+        'HCD', 'truncnorm', 'R.matlab'
+    ), repos='https://cloud.r-project.org', dependencies=TRUE)"
+
+    # Batch 5: tidyverse
+    TMPDIR=/buildtmp R --vanilla -e "install.packages(c(
+        'ggplot2', 'dplyr', 'tidyr', 'readr', 'stringr'
+    ), repos='https://cloud.r-project.org', dependencies=TRUE)"
+
+    # ---- Verify critical packages ----
+    R --vanilla -e "
+    required <- c('igraph','transport','Matrix','clue','reticulate',
+                   'doParallel','foreach','rmutil','truncnorm',
+                   'randnet','RSpectra','irlba','R.matlab',
+                   'diffpriv','EnvStats','prodlim','xtable','HCD')
+    missing <- required[!sapply(required, requireNamespace, quietly=TRUE)]
+    if (length(missing) > 0) {
+        cat('\n\n========== FATAL: MISSING PACKAGES ==========\n')
+        cat(paste(missing, collapse=', '), '\n')
+        cat('===============================================\n\n')
+        quit(status=1)
+    }
+    cat('\nAll critical R packages installed OK\n')
+    "
+
+    rm -rf /buildtmp
+
+%environment
+    export LC_ALL=C
+    export RETICULATE_PYTHON=/usr/bin/python3
+
+%runscript
+    exec Rscript "$@"
+
+%test
+    R --vanilla -e "library(igraph); library(reticulate); cat('R OK\n')"
+    python3 -c "import numpy; import networkx; print('Python OK')"
